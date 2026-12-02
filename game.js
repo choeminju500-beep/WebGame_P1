@@ -1,17 +1,22 @@
 // ===== 설정 =====
 const GAME_DURATION = 30; // 게임 시간(초)
-const MAX_SAME_IN_A_ROW = 2; // 같은 방향키가 연속으로 나올 수 있는 최대 횟수
+const MAX_SAME_IN_A_ROW = 2; // 같은 키가 연속으로 나올 수 있는 최대 횟수
 const RANK_SIZE = 10; // 랭킹에 남길 인원
-const RANK_STORAGE_KEY = 'arrowRushRanking';
+const RANK_STORAGE_KEY = 'keyRushRanking'; // 방향키 버전 기록과 섞이지 않게 새 이름 사용
 
-const DIRECTIONS = ['up', 'down', 'left', 'right'];
-const KEY_TO_DIR = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-};
-const ROTATION = { up: 0, right: 90, down: 180, left: 270 }; // 화살표 회전 각도
+// code: 키보드의 물리적 위치 이름 → 한/영 입력 상태와 상관없이 인식됨
+const KEYS = [
+  { code: 'KeyQ', label: 'Q' },
+  { code: 'KeyW', label: 'W' },
+  { code: 'KeyE', label: 'E' },
+  { code: 'KeyR', label: 'R' },
+  { code: 'KeyU', label: 'U' },
+  { code: 'KeyI', label: 'I' },
+  { code: 'KeyO', label: 'O' },
+  { code: 'KeyP', label: 'P' },
+  { code: 'Space', label: 'SPACE' },
+];
+const GAME_CODES = new Set(KEYS.map((k) => k.code));
 
 // ===== 화면 요소 =====
 const $ = (id) => document.getElementById(id);
@@ -20,8 +25,8 @@ const timerEl = $('timer');
 const timebarEl = $('timebar');
 const timebarFill = $('timebar-fill');
 const scoreEl = $('score');
-const arrowEl = $('arrow');
-const arrowSvg = arrowEl.querySelector('svg');
+const keyEl = $('key');
+const keycapEl = $('keycap');
 const flashEl = $('flash');
 
 const startScreen = $('start-screen');
@@ -39,8 +44,8 @@ const rankEmpty = $('rank-empty');
 // ===== 게임 상태 =====
 let playing = false;
 let score = 0;
-let currentDir = null;
-let sameCount = 0; // 현재 방향이 몇 번 연속으로 나왔는지
+let currentKey = null; // 지금 눌러야 하는 키 (KEYS의 항목)
+let sameCount = 0; // 현재 키가 몇 번 연속으로 나왔는지
 let startTime = 0;
 
 // ===== 공통 도우미 =====
@@ -58,23 +63,24 @@ function showScreen(screen) {
   });
 }
 
-// ===== 방향키 =====
-// 같은 방향이 이미 MAX_SAME_IN_A_ROW번 연속이면 그 방향은 후보에서 뺌
-function pickDirection() {
+// ===== 키 표시 =====
+// 같은 키가 이미 MAX_SAME_IN_A_ROW번 연속이면 그 키는 후보에서 뺌
+function pickKey() {
   const candidates =
     sameCount >= MAX_SAME_IN_A_ROW
-      ? DIRECTIONS.filter((d) => d !== currentDir)
-      : DIRECTIONS;
+      ? KEYS.filter((k) => k !== currentKey)
+      : KEYS;
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-function showNextArrow() {
-  const next = pickDirection();
-  sameCount = next === currentDir ? sameCount + 1 : 1;
-  currentDir = next;
-  arrowSvg.style.setProperty('--rot', ROTATION[currentDir] + 'deg');
-  // 같은 방향이 연속으로 나와도 바뀐 걸 알 수 있게 튀어나오는 효과
-  replayAnimation(arrowEl, 'pop');
+function showNextKey() {
+  const next = pickKey();
+  sameCount = next === currentKey ? sameCount + 1 : 1;
+  currentKey = next;
+  keycapEl.textContent = currentKey.label;
+  keycapEl.classList.toggle('wide', currentKey.code === 'Space');
+  // 같은 키가 연속으로 나와도 바뀐 걸 알 수 있게 튀어나오는 효과
+  replayAnimation(keyEl, 'pop');
 }
 
 // ===== 타이머 =====
@@ -105,19 +111,19 @@ function resetBoard() {
   playing = false;
   score = 0;
   scoreEl.textContent = score;
-  currentDir = null;
+  currentKey = null;
   sameCount = 0;
   updateTimerDisplay(GAME_DURATION);
-  arrowEl.classList.add('hidden');
+  keyEl.classList.add('hidden');
 }
 
 function startGame() {
   resetBoard();
   showScreen(null);
-  arrowEl.classList.remove('hidden');
-  document.activeElement.blur(); // 버튼 포커스 해제
+  keyEl.classList.remove('hidden');
+  document.activeElement.blur(); // 버튼 포커스 해제 (스페이스로 버튼이 눌리지 않게)
 
-  showNextArrow();
+  showNextKey();
   playing = true;
   startTime = performance.now();
   requestAnimationFrame(tick);
@@ -125,7 +131,7 @@ function startGame() {
 
 function endGame() {
   playing = false;
-  arrowEl.classList.add('hidden');
+  keyEl.classList.add('hidden');
   finalScoreEl.textContent = score;
 
   // TOP 10 안에 들 때만 기록 버튼 표시
@@ -210,21 +216,20 @@ function showRanking(highlightTime) {
 
 // ===== 입력 =====
 document.addEventListener('keydown', (e) => {
-  if (!playing) return; // 게임 중이 아닐 땐 방향키를 막지 않음(이름 입력칸 커서 이동 등)
-  const dir = KEY_TO_DIR[e.key];
-  if (!dir) return;
-  e.preventDefault(); // 방향키로 페이지가 스크롤되지 않게
+  if (!playing) return; // 게임 중이 아닐 땐 키를 막지 않음(이름 입력 등)
+  if (!GAME_CODES.has(e.code)) return; // 게임에 쓰지 않는 키는 무시
+  e.preventDefault(); // 스페이스로 페이지 스크롤·버튼 클릭이 일어나지 않게
   if (e.repeat) return; // 키를 꾹 누르고 있는 자동 반복은 무시
 
-  if (dir === currentDir) {
+  if (e.code === currentKey.code) {
     score++;
     scoreEl.textContent = score;
-    showNextArrow();
+    showNextKey();
   } else {
-    // 방향키는 그대로 두고 충격 효과만
+    // 표시된 키는 그대로 두고 충격 효과만
     replayAnimation(gameEl, 'shake');
     replayAnimation(flashEl, 'on');
-    replayAnimation(arrowSvg, 'wrong');
+    replayAnimation(keycapEl, 'wrong');
   }
 });
 

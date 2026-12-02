@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>방향키 러시</title>
+  <title>핑거 러시</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,12 +19,10 @@
     </header>
     <div id="timebar"><div id="timebar-fill"></div></div>
 
-    <!-- 가운데: 방향키 표시 영역 -->
+    <!-- 가운데: 눌러야 할 키 표시 영역 -->
     <main id="stage">
-      <div id="arrow" class="hidden">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M50 8 L92 52 L66 52 L66 92 L34 92 L34 52 L8 52 Z" />
-        </svg>
+      <div id="key" class="hidden">
+        <div id="keycap">Q</div>
       </div>
     </main>
 
@@ -33,8 +31,9 @@
 
     <!-- 시작(메인) 화면 -->
     <div id="start-screen" class="overlay">
-      <h1>방향키 러시</h1>
-      <p>화면에 나오는 방향키를 <b>30초</b> 동안<br>최대한 많이 맞게 누르세요!</p>
+      <h1>핑거 러시</h1>
+      <p>화면에 나오는 키를 <b>30초</b> 동안<br>최대한 많이 맞게 누르세요!</p>
+      <p class="keys-hint">Q W E R · U I O P · SPACE</p>
       <div class="btn-row">
         <button id="start-btn">시작</button>
         <button id="rank-btn" class="secondary">랭킹</button>
