@@ -1,0 +1,320 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #14161f;
+  color: #f2f2f7;
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+#game {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 상단 HUD ---------- */
+#hud {
+  position: relative;
+  padding: 24px 32px 12px;
+  text-align: center;
+}
+
+#timer {
+  font-size: 56px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums; /* 숫자 폭 고정 → 글자가 흔들리지 않음 */
+  letter-spacing: 1px;
+}
+
+#timer.warning {
+  color: #ff5a5f;
+}
+
+#score-box {
+  position: absolute;
+  top: 28px;
+  right: 32px;
+  text-align: right;
+}
+
+#score-box .label {
+  display: block;
+  font-size: 14px;
+  color: #9aa0b4;
+}
+
+#score {
+  font-size: 40px;
+  font-weight: 700;
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+}
+
+#timebar {
+  height: 6px;
+  margin: 0 32px;
+  background: #2a2d3a;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+#timebar-fill {
+  height: 100%;
+  width: 100%;
+  background: #60a5fa;
+}
+
+#timer.warning ~ #timebar-fill,
+#timebar.warning #timebar-fill {
+  background: #ff5a5f;
+}
+
+/* ---------- 방향키 ---------- */
+#stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#arrow {
+  width: min(260px, 50vw);
+  height: min(260px, 50vw);
+}
+
+#arrow svg {
+  width: 100%;
+  height: 100%;
+  fill: #f2f2f7;
+  transform: rotate(var(--rot, 0deg));
+}
+
+/* 맞췄을 때: 새 방향키가 톡 튀어나옴 */
+#arrow.pop {
+  animation: pop 0.15s ease-out;
+}
+
+@keyframes pop {
+  from { transform: scale(0.7); opacity: 0.4; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* 틀렸을 때: 화살표가 빨갛게 */
+#arrow svg.wrong {
+  animation: wrong-color 0.35s ease-out;
+}
+
+@keyframes wrong-color {
+  from { fill: #ff3b3b; }
+  to   { fill: #f2f2f7; }
+}
+
+/* 틀렸을 때: 화면 흔들림 */
+#game.shake {
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-14px, 4px); }
+  30% { transform: translate(12px, -6px); }
+  45% { transform: translate(-10px, 6px); }
+  60% { transform: translate(8px, -4px); }
+  75% { transform: translate(-4px, 2px); }
+}
+
+/* 틀렸을 때: 빨간 번쩍임 */
+#flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255, 40, 40, 0.15), rgba(255, 40, 40, 0.55));
+  opacity: 0;
+  pointer-events: none;
+}
+
+#flash.on {
+  animation: flash 0.35s ease-out;
+}
+
+@keyframes flash {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ---------- 시작 / 종료 화면 ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: rgba(20, 22, 31, 0.92);
+  text-align: center;
+}
+
+.overlay h1 {
+  font-size: 56px;
+}
+
+.overlay h2 {
+  font-size: 44px;
+}
+
+.overlay p {
+  font-size: 20px;
+  line-height: 1.6;
+  color: #c4c8d6;
+}
+
+.final-label {
+  margin-bottom: -16px;
+}
+
+#final-score {
+  font-size: 120px;
+  font-weight: 800;
+  color: #4ade80;
+}
+
+button {
+  margin-top: 12px;
+  padding: 14px 48px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #14161f;
+  background: #60a5fa;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s;
+}
+
+button:hover {
+  background: #93c5fd;
+  transform: scale(1.05);
+}
+
+button.secondary {
+  color: #f2f2f7;
+  background: #2f3342;
+}
+
+button.secondary:hover {
+  background: #444a5e;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* 게임 중 왼쪽 위 '메인으로' 버튼 */
+button.small {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: #c4c8d6;
+  background: #2a2d3a;
+}
+
+button.small:hover {
+  background: #3a3e50;
+}
+
+/* ---------- 종료 화면: TOP 10 / 이름 입력 ---------- */
+#top10-msg {
+  color: #facc15;
+  font-weight: 700;
+}
+
+#record-form {
+  display: flex;
+  gap: 8px;
+}
+
+#record-form button {
+  margin: 0;
+  padding: 10px 24px;
+  font-size: 18px;
+}
+
+#name-input {
+  width: 200px;
+  padding: 10px 14px;
+  font-size: 18px;
+  color: #f2f2f7;
+  background: #1e2130;
+  border: 2px solid #60a5fa;
+  border-radius: 10px;
+  outline: none;
+}
+
+#name-input.shake-input {
+  animation: shake 0.3s;
+  border-color: #ff5a5f;
+}
+
+/* ---------- 랭킹 화면 ---------- */
+#rank-list {
+  list-style: none;
+  width: min(420px, 88vw);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+#rank-list li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  font-size: 20px;
+  border-bottom: 1px solid #2a2d3a;
+}
+
+#rank-list .rank {
+  width: 32px;
+  font-weight: 800;
+  color: #9aa0b4;
+}
+
+#rank-list li:nth-child(1) .rank { color: #facc15; }
+#rank-list li:nth-child(2) .rank { color: #d1d5db; }
+#rank-list li:nth-child(3) .rank { color: #d97706; }
+
+#rank-list .name {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#rank-list .pts {
+  font-weight: 700;
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+}
+
+#rank-list li.me {
+  background: rgba(96, 165, 250, 0.18);
+  border-radius: 8px;
+}
+
+.hidden {
+  display: none !important;
+}

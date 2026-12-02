@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>방향키 러시</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game">
+    <!-- 상단: 메인으로(왼쪽) + 남은 시간(중앙) + 점수(오른쪽) -->
+    <header id="hud">
+      <button id="quit-btn" class="small">⌂ 메인으로</button>
+      <div id="timer">30.00</div>
+      <div id="score-box">
+        <span class="label">점수</span>
+        <span id="score">0</span>
+      </div>
+    </header>
+    <div id="timebar"><div id="timebar-fill"></div></div>
+
+    <!-- 가운데: 방향키 표시 영역 -->
+    <main id="stage">
+      <div id="arrow" class="hidden">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 8 L92 52 L66 52 L66 92 L34 92 L34 52 L8 52 Z" />
+        </svg>
+      </div>
+    </main>
+
+    <!-- 틀렸을 때 화면 전체에 번쩍이는 빨간 효과 -->
+    <div id="flash"></div>
+
+    <!-- 시작(메인) 화면 -->
+    <div id="start-screen" class="overlay">
+      <h1>방향키 러시</h1>
+      <p>화면에 나오는 방향키를 <b>30초</b> 동안<br>최대한 많이 맞게 누르세요!</p>
+      <div class="btn-row">
+        <button id="start-btn">시작</button>
+        <button id="rank-btn" class="secondary">랭킹</button>
+      </div>
+    </div>
+
+    <!-- 종료 화면 -->
+    <div id="end-screen" class="overlay hidden">
+      <h2>시간 종료!</h2>
+      <p class="final-label">맞춘 개수</p>
+      <div id="final-score">0</div>
+      <p id="top10-msg" class="hidden">🎉 TOP 10 기록입니다!</p>
+
+      <!-- 기록 버튼을 누르면 나타나는 이름 입력칸 -->
+      <form id="record-form" class="hidden">
+        <input id="name-input" type="text" maxlength="10" placeholder="이름 (최대 10자)" autocomplete="off">
+        <button type="submit">등록</button>
+      </form>
+
+      <div class="btn-row">
+        <button id="record-btn" class="hidden">기록</button>
+        <button id="restart-btn">다시 하기</button>
+        <button id="end-main-btn" class="secondary">메인으로</button>
+      </div>
+    </div>
+
+    <!-- 랭킹 화면 -->
+    <div id="rank-screen" class="overlay hidden">
+      <h2>랭킹 TOP 10</h2>
+      <ol id="rank-list"></ol>
+      <p id="rank-empty" class="hidden">아직 기록이 없어요.</p>
+      <button id="rank-main-btn" class="secondary">메인으로</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
